@@ -1,42 +1,35 @@
-"""The tree files a formal complaint after weeks of unpaid ornament duty."""
+"""Christmas morning, from the one guest who got no present."""
+from pathlib import Path
 
-import os
-
-COMPLAINT = "I've held your crooked star, 214 ornaments and a cat since December 1st, and at 6 a.m. you thank the presents — I need water and a union."
-MAX_CHARS = 200
-MUST_MENTION = ("star", "ornaments", "cat", "water", "union")
-
-
-class TreeGrievanceError(RuntimeError):
-    pass
+FIVE_AM_GRIEVANCE = (
+    "Everyone tore open boxes at my feet at 5 a.m., glitter in my needles, "
+    "tinsel in my branches, and not one gift tag had my name on it."
+)
+COMPLAINT_CEILING = 200
+ENTRY_FILE = Path("/output/entry.txt")
 
 
-def audit_complaint(line):
-    problems = []
-    if len(line) > MAX_CHARS:
-        problems.append(f"too long: {len(line)} > {MAX_CHARS}")
-    for topic in MUST_MENTION:
-        if topic not in line:
-            problems.append(f"forgot to mention {topic}")
-    if problems:
-        raise TreeGrievanceError("; ".join(problems))
-    return len(line)
+def audit_grievance(line: str) -> str:
+    """Make sure the tree complains clearly, briefly, and in one breath."""
+    if "\n" in line or "\r" in line:
+        raise ValueError("the complaint must be exactly one line")
+    if len(line) > COMPLAINT_CEILING:
+        raise ValueError(f"complaint is {len(line)} characters; limit is {COMPLAINT_CEILING}")
+    if len(line) < 130:
+        raise ValueError("the grievance needs a concrete Christmas-morning detail")
+    for clue in ("5 a.m.", "glitter", "gift tag"):
+        if clue not in line:
+            raise ValueError(f"missing morning-after detail: {clue}")
+    if line != line.strip() or not line.endswith("."):
+        raise ValueError("the complaint must be trimmed and end with a full stop")
+    return line
 
 
-def file_complaint():
-    char_count = audit_complaint(COMPLAINT)
-    destinations = ["/output/entry.txt", os.path.join(os.path.dirname(os.path.abspath(__file__)), "entry.txt")]
-    for target in destinations:
-        try:
-            os.makedirs(os.path.dirname(target), exist_ok=True)
-            with open(target, "w", encoding="utf-8", newline="") as handle:
-                handle.write(COMPLAINT)
-            print(f"christmas-tree complaint filed ({char_count} chars) at {target}")
-            return target
-        except OSError:
-            continue
-    raise TreeGrievanceError("nowhere writable to file the complaint")
+def file_the_complaint() -> None:
+    line = audit_grievance(FIVE_AM_GRIEVANCE)
+    ENTRY_FILE.parent.mkdir(parents=True, exist_ok=True)
+    ENTRY_FILE.write_text(line, encoding="utf-8")
 
 
 if __name__ == "__main__":
-    file_complaint()
+    file_the_complaint()
